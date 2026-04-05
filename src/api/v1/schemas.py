@@ -44,6 +44,14 @@ class CreateLoginUserSchema(BaseModel):
     password: str
 
 
+# Update profile
+# ----------------------------------------------------------
+
+class UpdateProfileSchema(BaseModel):
+    username: str | None = None
+    email: EmailStr | None = None
+
+
 # Token
 # ----------------------------------------------------------
 

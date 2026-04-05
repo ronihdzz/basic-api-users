@@ -4,10 +4,11 @@ from api.v1.schemas import (
     SignupUserSchema,
     RetrieveUserSchema,
     CreateLoginUserSchema,
+    UpdateProfileSchema,
 )
 from shared.responses import EnvelopeResponse, create_response_for_fast_api
 from api.v1.dependencies import get_user_by_token
-from api.v1.services import SignupUserService, LoginUserService
+from api.v1.services import SignupUserService, LoginUserService, UpdateProfileService
 from api.v1.repositories import UserRepository
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -39,6 +40,16 @@ def read_users_me(current_user: User = Depends(get_user_by_token)):
     retrieve_user_schema = RetrieveUserSchema(id=current_user.id, username=current_user.username, email=current_user.email)
     response = create_response_for_fast_api(
         data=retrieve_user_schema
+    )
+    return response
+
+
+@router.patch("/me", response_model=EnvelopeResponse)
+def update_user_me(body: UpdateProfileSchema, current_user: User = Depends(get_user_by_token)):
+    update_service = UpdateProfileService()
+    updated_user = update_service.update_profile(current_user, body.username, body.email)
+    response = create_response_for_fast_api(
+        data=updated_user
     )
     return response
 

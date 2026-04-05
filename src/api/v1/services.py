@@ -52,6 +52,34 @@ class SignupUserService:
         response_signup_user_schema = ResponseSignupUserSchema(user=user_retrieve_schema, token=token_schema)
         return response_signup_user_schema
     
+class UpdateProfileService:
+
+    def update_profile(self, user: User, username: str | None, email: str | None) -> RetrieveUserSchema:
+        fields = {}
+        if username is not None and username != user.username:
+            existing = UserRepository.get_user_by_name_or_email(username, username)
+            if existing and existing.id != user.id:
+                raise ApiUserExceptions(
+                    status_code_http=status.HTTP_400_BAD_REQUEST,
+                    error_code=UserInternalCodes.ALREADY_REGISTERED,
+                    message="Username already taken"
+                )
+            fields["username"] = username
+        if email is not None and email != user.email:
+            existing = UserRepository.get_user_by_name_or_email(email, email)
+            if existing and existing.id != user.id:
+                raise ApiUserExceptions(
+                    status_code_http=status.HTTP_400_BAD_REQUEST,
+                    error_code=UserInternalCodes.ALREADY_REGISTERED,
+                    message="Email already taken"
+                )
+            fields["email"] = email
+        if not fields:
+            return RetrieveUserSchema(id=user.id, username=user.username, email=user.email)
+        updated_user = UserRepository.update_user(user, fields)
+        return RetrieveUserSchema(id=updated_user.id, username=updated_user.username, email=updated_user.email)
+
+
 class LoginUserService:
     
     def login_user(self, user: CreateLoginUserSchema)-> ResponseLoginUserSchema:

@@ -37,6 +37,16 @@ class UserRepository:
             return user
     
     @classmethod
+    def update_user(cls, user: User, fields: dict) -> User:
+        with context_get_db() as session:
+            session.add(user)
+            for key, value in fields.items():
+                setattr(user, key, value)
+            session.commit()
+            session.refresh(user)
+            return user
+
+    @classmethod
     def delete_user(cls, user: User)-> None:
         with context_get_db() as session:
             session.delete(user)
